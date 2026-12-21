@@ -2,7 +2,7 @@
 
 A hands-on **Clinical Data Management (CDM)** portfolio project executing end-to-end **data cleaning, validation, external data reconciliation, AE dictionary coding, query management, and KPI reporting** across a simulated clinical trial dataset of **72,889 EDC records** (**1,700 unique subjects**, **24 sites**) in **Microsoft Excel**.
 
-[assets/dashboard.png]
+[dashboard.png]
 
 > *Simulated training dataset used for portfolio demonstration of ICH-GCP E6(R3)-aligned CDM workflows. Contains no real patient or sponsor data.*
 
