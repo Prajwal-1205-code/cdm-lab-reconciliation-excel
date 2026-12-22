@@ -1,6 +1,6 @@
 # Clinical Trial CDM & Bidirectional Lab Reconciliation (Excel)
 
-End-to-end **Clinical Data Management (CDM)** quality-review, edit-check, query-management, and **bidirectional lab vendor reconciliation** workbook built in Microsoft Excel on a simulated multi-site clinical trial dataset (**72,889 EDC rows** vs. **56,612 central lab vendor records**).
+End-to-end **Clinical Data Management (CDM)** quality-review, edit-check, query-management, and **bidirectional lab vendor reconciliation** workbook built in Microsoft Excel on a simulated multi-site clinical trial dataset (**72,889 EDC rows** vs. **56,612 central lab vendor rows**).
 
 > **Note:** All datasets, subject IDs, query responses, and AE coding mappings in this repository are **simulated** for educational and portfolio demonstration purposes. No real patient, site, or sponsor data is included.
 
