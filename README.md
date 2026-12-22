@@ -43,7 +43,7 @@ Every check below is live formula-driven in the `Receipt` tab.
 | **Subjects** | Sex Coded Inconsistently | `17` | Case/spacing variants of `M` / `F` |
 | **Subjects** | SubjectID Trailing Space | `15` | Caught via `LEN` vs. `LEN(TRIM(...))` |
 | **Visits** | Text Visit Dates Cleaned | `133` | `0` text dates & `0` conversion errors left |
-| **Visits** | Impossible SBP (`<70` or `>250`) / Missing | `30` / `40` | Range check `12 / 300 mmHg` |
+| **Visits** | Impossible SBP (`<70` or `>250`) / Missing | `30` / `40` | Observed SBP Range `12 / 300 mmHg` |
 | **Visits** | DBP > SBP (excl. Impossible SBP) | `24` | `20` seeded + `4` natural (`17` Impossible SBP overlaps excluded) |
 | **Visits** | Visits Out of Window | `270` | CDISC no-Day-0 logic (`7,459` in window) |
 | **AE** | AE Start Before ICF Date | `25` | Cross-sheet check vs. `Subjects` ICF date |
@@ -61,9 +61,10 @@ Every check below is live formula-driven in the `Receipt` tab.
 
 ## Query Management & Representative Workflows
 
-The `Queries` tab demonstrates end-to-end CDM query tracking (`QueryID`, `Subject`, `Sheet`, `RecordID`, `SentTo`, `Issue`, `QueryText`, `DateSent`, `Status`, `Priority`, `Response`, `Outcome`, `DaysOpen`) across **11 representative queries** (`5` Open, `3` Closed, `3` Answered):
+The `Queries` tab demonstrates end-to-end CDM query tracking (`QueryID`, `Subject`, `Sheet`, `RecordID`, `SentTo`, `Issue`, `QueryText`, `DateSent`, `Status`, `Priority`, `Response`, `Outcome`, `DaysOpen`,`As_of_Date` ) across **11 representative queries** (`5` Open, `3` Closed, `3` Answered):
 
 - **Data discrepancy examples:** Missing ICF date (`IN-102-034`), orphan lab `SubjectID` typo (`L005200` / `IN-124-O11`), ICF after screening (`IN-102-050`), age outside range (`IN-105-096`), impossible SBP (`V007292`), DBP > SBP (`V011009`), out-of-window visit (`V010920`), AE date inversion (`AE02462`), AE before ICF (`AE00681`), conflicting duplicate lab (`L056633`), and EDC vs. vendor hemoglobin mismatch (`L008388`).
+- Days open is calculated against a fixed As_of_Date (Queries!N2), so the values do not change when the file is opened.
 
 ## Excel Techniques & CDM Concepts Demonstrated
 
@@ -78,6 +79,8 @@ The `Queries` tab demonstrates end-to-end CDM query tracking (`QueryID`, `Subjec
 - `Dashboard.pdf` — Exported PDF snapshot of the CDM Dashboard.
 - `dashboard.png` — Dashboard preview image embedded above.
 - `README.md` — Project documentation and verified reconciliation summary.
+
+> **Note:** Excel version: Requires Microsoft 365 or Excel 2021 or later (uses XLOOKUP and UNIQUE).
 
 ## Contact
 
