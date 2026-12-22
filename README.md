@@ -1,133 +1,86 @@
-# Clinical Trial CDM Workbook: Edit Checks, Query Tracking and Lab Reconciliation (Excel)
+# Clinical Trial CDM & Bidirectional Lab Reconciliation (Excel)
 
-A Microsoft Excel workbook that practices core Clinical Data Management (CDM) tasks on a **simulated multi-site clinical trial**: cleaning raw EDC-style data, running edit checks, tracking queries, and reconciling EDC lab results against a central lab vendor file in both directions.
+End-to-end **Clinical Data Management (CDM)** quality-review, edit-check, query-management, and **bidirectional lab vendor reconciliation** workbook built in Microsoft Excel on a simulated multi-site clinical trial dataset (**72,889 EDC rows** vs. **56,612 central lab vendor records**).
 
-> **Simulated data only.** Every subject ID, site, visit, adverse event, lab result, query and AE coding mapping in this repository is invented for learning and portfolio purposes. No real patient, site or sponsor data is included. This is a self-learning project and not experience with a commercial EDC system.
+> **Note:** All datasets, subject IDs, query responses, and AE coding mappings in this repository are **simulated** for educational and portfolio demonstration purposes. No real patient, site, or sponsor data is included.
 
-![Dashboard](dashboard.png)
 
-## What this project shows
 
-| CDM task | What I built |
-|---|---|
-| Data cleaning | Standardized text dates, harmonized units, fixed ID case and spacing, flagged duplicates |
-| Edit checks | Live-formula checks across Subjects, Visits, AEs and Labs, summarized in a Receipt tab |
-| Query management | A query log with status, priority, response, outcome and days open |
-| Vendor reconciliation | Bidirectional EDC vs lab vendor matching on a composite key |
-| Reporting | A KPI dashboard and a PDF snapshot |
-
-## Dataset at a glance
+## Key Metrics (Post-Cleaning)
 
 | Metric | Value | Notes |
-|---|---|---|
-| Unique subjects | 1,700 | 1,706 rows, 6 duplicate rows flagged |
-| Sites | 24 | Screening window 3 Feb to 29 Nov 2025 |
-| EDC records | 72,889 | 1,706 subjects, 11,129 visits, 3,212 AEs, 56,842 labs |
-| Vendor lab records | 56,612 | Reconciled against EDC labs |
-| Lab match rate | 99.1% | 56,104 exact matches out of 56,622 non-duplicate EDC labs |
-| AE coding | 3,212 of 3,212 | Coded against a simulated dictionary, not MedDRA |
-| Demonstration queries | 11 | 5 open, 3 closed, 3 answered |
+| :--- | :---: | :--- |
+| **Unique Subjects** | `1,700` | `1,706` total rows (`6` duplicate rows flagged) |
+| **Active Sites** | `24` | Multi-site screening window: Feb 3 – Nov 29, 2025 |
+| **Total EDC Rows** | `72,889` | `1,706` Subjects · `11,129` Visits · `3,212` AE · `56,842` Labs |
+| **Vendor Lab Rows** | `56,612` | Reconciled bidirectionally against EDC `Labs` |
+| **Lab Match Rate** | `99.1%` | `56,104` exact matches across `56,622` unique non-duplicate EDC labs |
+| **AE Coding Rate** | `100%` | `3,212 / 3,212` coded (simulated dictionary) |
+| **Demonstration Queries** | `11` | `5` Open · `3` Closed · `3` Answered |
 
-**Errors are seeded on purpose.** The dataset contains deliberately inserted errors (for example, 20 seeded plus 4 natural DBP > SBP cases) so the checks have something to find. The counts below are not realistic error rates for a real study.
+## Bidirectional Lab Reconciliation (`Labs` vs. `VendorLabs`)
 
-## Protocol rules used for the checks
+Before matching, `680` text-stored collection dates were standardized, `94` Creatinine values reported in `umol/L` were normalized to `mg/dL`, `220` appended duplicate lab records (`159` exact + `61` conflicting values) were excluded, and `7` case/whitespace `SubjectID` mismatches were fixed with `TRIM`/`UPPER`.
 
-The `Protocol_Rules` tab lists the simulated rules:
+| Reconciliation Result | Count | Breakdown |
+| :--- | :---: | :--- |
+| **Exact Match** | `56,104` | `99.1%` of non-duplicate EDC lab records |
+| **Value Mismatch** | `320` | `120` true value differences + `160` EDC blanks + `40` impossible values |
+| **Missing in EDC** | `108` | `90` missing records + `18` true orphan EDC `SubjectID`s (vendor holds correct ID) |
+| **Missing in Vendor** | `100` | Excludes the `18` true orphan EDC `SubjectID`s already counted above |
+| **Date Mismatch** | `80` | Exact collection date discrepancies between EDC and vendor extract |
 
-1. Age 18 to 75 at screening
-2. ICF date on or before the screening date
-3. Day 1 within 14 days after screening
-4. Visit windows from Day 1 with no Day 0: Week 2 = Day 15 ±3, Week 4 = Day 29 ±3, Week 8 = Day 57 ±3, Week 12 = Day 85 ±5, Follow-up = Day 113 ±7
-5. Lab values outside limits are flagged, and impossible values (negative, 9999, zero haemoglobin) are queried
-6. AE start on or after ICF date, and AE end not before start
-7. Seriousness coded Y or N, and severity (Mild, Moderate, Severe) mandatory
-8. Every lab, visit and AE record must link to a subject
+## Edit Checks & Data Quality Summary
 
-## Bidirectional lab reconciliation
+Every check below is live formula-driven in the `Receipt` tab and aligned 1:1 with the project's Answer Key validation (`29` `Summary` checks + `4` `Expected_Recon` targets):
 
-**Cleaning before matching**
+| Domain | Check | Count | Notes |
+| :--- | :--- | :---: | :--- |
+| **Subjects** | Duplicate Subjects | `6` | Flagged prior to unique subject checks |
+| **Subjects** | Age Outside 18–75 / Missing | `12` / `6` | Protocol inclusion range: 18–75 years |
+| **Subjects** | ICF Date Missing / After Screening | `8` / `22` | Consent must precede screening |
+| **Subjects** | Screening Window Fail (`>14` Days) | `45` | Day 1 beyond 14 days from screening |
+| **Subjects** | Sex Coded Inconsistently | `17` | Case/spacing variants of `M` / `F` |
+| **Subjects** | SubjectID Trailing Space | `15` | Caught via `LEN` vs. `LEN(TRIM(...))` |
+| **Visits** | Text Visit Dates Cleaned | `133` | `0` text dates & `0` conversion errors left |
+| **Visits** | Impossible SBP (`<70` or `>250`) / Missing | `30` / `40` | Range check `12 / 300 mmHg` |
+| **Visits** | DBP > SBP (excl. Impossible SBP) | `24` | `20` seeded + `4` natural (`17` Impossible SBP overlaps excluded) |
+| **Visits** | Visits Out of Window | `270` | CDISC no-Day-0 logic (`7,459` in window) |
+| **AE** | AE Start Before ICF Date | `25` | Cross-sheet check vs. `Subjects` ICF date |
+| **AE** | AE End Before Start Date | `30` | `472` ongoing AEs (blank end date) excluded from errors |
+| **AE** | AE for Subject Not in Subjects | `12` | Unmatched subject reference |
+| **AE** | AE Severity Missing | `20` | Mandatory field per protocol rules |
+| **AE** | Serious Coded Yes/No (not `Y`/`N`) | `64` | Non-standard coding format |
+| **AE** | Serious = `Y` & Mild Severity | `36` | `15` seeded + `21` natural simulated review cases |
+| **Labs** | Lab SubjectID Mismatch (Raw) | `25` | `7` fixed by `TRIM`/`UPPER` + `18` true orphans |
+| **Labs** | Lab Duplicates (incl. 61 Conflicts) | `220` | Excluded from reconciliation match rate |
+| **Labs** | Lab Date Stored as Text | `680` | Standardized before matching |
+| **Labs** | Creatinine Reported in `umol/L` | `94` | Unit-harmonized prior to value comparison |
+| **Labs** | Impossible Lab Value | `40` | Negative, `0`, `9999`, or WBC `150` |
+| **Labs** | Lab Result Blank (Missing) | `160` | Included in `320` Value Mismatch total |
 
-- 680 text-stored collection dates standardized
-- 94 creatinine values in umol/L converted to mg/dL
-- 220 appended duplicate lab records excluded (159 exact and 61 with conflicting values)
-- 7 case or whitespace SubjectID mismatches fixed with `TRIM` and `UPPER`
+## Query Management & Representative Workflows
 
-**Matching.** Records are matched on a composite key, `SubjectID|VisitName|TestName`, in both directions (Labs to VendorLabs, and VendorLabs to Labs).
+The `Queries` tab demonstrates end-to-end CDM query tracking (`QueryID`, `Subject`, `Sheet`, `RecordID`, `SentTo`, `Issue`, `QueryText`, `DateSent`, `Status`, `Priority`, `Response`, `Outcome`, `DaysOpen`) across **11 representative queries** (`5` Open, `3` Closed, `3` Answered):
 
-| Result | Count | Breakdown |
-|---|---|---|
-| Exact match | 56,104 | 99.1% of non-duplicate EDC lab records |
-| Value mismatch | 320 | 120 true differences, 160 blank EDC results, 40 impossible values |
-| Missing in EDC | 108 | 90 missing records and 18 orphan EDC SubjectIDs (vendor holds the correct ID) |
-| Missing in vendor | 100 | Excludes the 18 orphan EDC SubjectIDs counted above |
-| Date mismatch | 80 | Collection date differs between EDC and vendor |
+- **Data discrepancy examples:** Missing ICF date (`IN-102-034`), orphan lab `SubjectID` typo (`L005200` / `IN-124-O11`), ICF after screening (`IN-102-050`), age outside range (`IN-105-096`), impossible SBP (`V007292`), DBP > SBP (`V011009`), out-of-window visit (`V010920`), AE date inversion (`AE02462`), AE before ICF (`AE00681`), conflicting duplicate lab (`L056633`), and EDC vs. vendor hemoglobin mismatch (`L008388`).
 
-## Edit checks
+## Excel Techniques & CDM Concepts Demonstrated
 
-The `Receipt` tab computes 49 metrics with live formulas. Main checks:
+- **Data cleaning & standardization:** `TRIM`, `UPPER`, `EXACT`, `ISTEXT`/`ISERROR` date conversion, unit normalization (`umol/L` → `mg/dL`).
+- **Cross-sheet edit checks:** `COUNTIFS`, `SUMPRODUCT`, `MATCH`/`ISNUMBER`, duplicate detection, CDISC **no-Day-0** Study Day window calculations.
+- **Bidirectional reconciliation:** Composite key matching (`SubjectID|VisitName|TestName`) in both directions (`Labs → VendorLabs` and `VendorLabs → Labs`).
+- **Reporting & auditability:** Structured Excel Tables, formula-driven `Receipt` summary, `Dashboard Data` chart source, executive KPI Dashboard, and simulated Query Log.
 
-| Domain | Check | Count | Note |
-|---|---|---|---|
-| Subjects | Duplicate subjects | 6 | Flagged before unique counts |
-| Subjects | Age outside 18 to 75 / missing | 12 / 6 | |
-| Subjects | ICF date missing / after screening | 8 / 22 | Consent must come first |
-| Subjects | Day 1 more than 14 days after screening | 45 | |
-| Subjects | Sex coded inconsistently | 17 | Case and spacing variants of M and F |
-| Subjects | SubjectID with trailing space | 15 | Found by comparing `LEN` with `LEN(TRIM())` |
-| Visits | Text visit dates cleaned | 133 | 0 text dates left afterward |
-| Visits | Impossible SBP (below 70 or above 250) / missing | 30 / 40 | Observed SBP range 12 to 300 |
-| Visits | DBP greater than SBP (excluding impossible SBP) | 24 | |
-| Visits | Visits out of window | 270 | 7,459 in window, no-Day-0 logic |
-| AE | AE start before ICF date | 25 | Cross-sheet check |
-| AE | AE end before start | 30 | 472 ongoing AEs (blank end) not counted |
-| AE | AE for subject not in Subjects | 12 | |
-| AE | Severity missing | 20 | Mandatory field |
-| AE | Serious coded Yes/No instead of Y/N | 64 | |
-| AE | Serious = Y with Mild severity | 36 | Flagged for review |
-| Labs | Lab SubjectID mismatch (raw) | 25 | 7 fixed by `TRIM`/`UPPER`, 18 true orphans |
-| Labs | Duplicate lab records | 220 | Includes 61 conflicts, excluded from match rate |
-| Labs | Lab date stored as text | 680 | Standardized before matching |
-| Labs | Creatinine reported in umol/L | 94 | Converted before comparing values |
-| Labs | Impossible lab value | 40 | Negative, 0, 9999, or WBC 150 |
-| Labs | Lab result blank | 160 | Included in the 320 value mismatches |
+## Repository Contents
 
-## Query management
-
-The `Queries` tab logs 11 representative queries with these columns: QueryID, Subject, Sheet, RecordID, SentTo, Issue, QueryText, DateSent, Status, Priority, Response, Outcome, DaysOpen.
-
-Examples cover a missing ICF date, an ICF after screening, age outside range, an impossible SBP, DBP greater than SBP, an out-of-window visit, an AE date inversion, an AE before ICF, an orphan lab SubjectID, a conflicting duplicate lab and an EDC vs vendor haemoglobin mismatch.
-
-## Excel techniques used
-
-- **Cleaning:** `TRIM`, `UPPER`, `EXACT`, `ISTEXT`, `DATEVALUE`, unit conversion
-- **Edit checks:** `COUNTIFS`, `SUMPRODUCT`, `MATCH`, `ISNUMBER`, duplicate detection, no-Day-0 study day windows
-- **Reconciliation:** composite-key lookups in both directions with `XLOOKUP`
-- **Reporting:** structured Excel Tables, a formula-driven Receipt tab, chart source data and a KPI dashboard
-
-## Requirements and notes
-
-- **Excel version:** Uses `XLOOKUP` and `UNIQUE`, so it needs Microsoft 365 or Excel 2021 or later. Older versions and some other spreadsheet apps may not calculate it correctly.
-- **Size:** About 15 MB with roughly 800,000 formulas, so it can take a moment to open and recalculate. `Dashboard.pdf` gives a quick view without opening the workbook.
-- **Days open:** `DaysOpen` in the `Queries` tab uses `TODAY()`, so those values change each day.
-- **AE coding:** Uses a simulated dictionary and is not MedDRA coding.
-
-## Limitations
-
-- Simulated data with seeded errors, so counts do not represent real trial error rates
-- Built in Excel, which is not a validated clinical data system
-- No commercial EDC (such as Rave, Oracle or Veeva) was used
-- A real study would add audit trails, role-based access and a validated query workflow
-
-## Repository contents
-
-| File | Description |
-|---|---|
-| `clinical_trial_cdm_workbook.xlsx` | Full workbook: Sites, Subjects, Visits, AE, Labs, VendorLabs, AE_Coding_Dictionary, Protocol_Rules, Data_Dictionary, Queries, Receipt, Dashboard Data, Dashboard |
-| `Dashboard.pdf` | PDF snapshot of the dashboard |
-| `dashboard.png` | Dashboard preview image used above |
-| `README.md` | Project documentation |
+- `clinical_trial_cdm_workbook.xlsx` — Complete Excel workbook (`Sites`, `Subjects`, `Visits`, `AE`, `Labs`, `VendorLabs`, `AE_Coding_Dictionary`, `Protocol_Rules`, `Data_Dictionary`, `Queries`, `Receipt`, `Dashboard Data`, `Dashboard`).
+- `Dashboard.pdf` — Exported PDF snapshot of the CDM Dashboard.
+- `dashboard.png` — Dashboard preview image embedded above.
+- `README.md` — Project documentation and verified reconciliation summary.
 
 ## Contact
 
-**Prajwal Acharya**, Pharm.D (2026)
-Portfolio: [prajwal-1205-code.github.io](https://prajwal-1205-code.github.io) | LinkedIn: [linkedin.com/in/prajwalacharya1205](https://linkedin.com/in/prajwalacharya1205)
+- **Author:** Prajwal Acharya (Pharm.D, 2026)
+- **Portfolio:** [prajwal-1205-code.github.io](https://prajwal-1205-code.github.io)
+- **LinkedIn:** [linkedin.com/in/prajwalacharya1205](https://www.linkedin.com/in/prajwalacharya1205)
