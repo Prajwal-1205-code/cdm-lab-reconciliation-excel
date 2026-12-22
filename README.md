@@ -4,7 +4,7 @@ End-to-end **Clinical Data Management (CDM)** quality-review, edit-check, query-
 
 > **Note:** All datasets, subject IDs, query responses, and AE coding mappings in this repository are **simulated** for educational and portfolio demonstration purposes. No real patient, site, or sponsor data is included.
 
-! Dashboard (dashboard.png)
+! [Dashboard](dashboard.png)
 
 ## Key Metrics (Post-Cleaning)
 
