@@ -1,6 +1,6 @@
 # Clinical Trial CDM & Bidirectional Lab Reconciliation (Excel)
 
-End-to-end **Clinical Data Management (CDM)** quality-review, edit-check, query-management, and **bidirectional lab vendor reconciliation** workbook built in Microsoft Excel on a simulated multi-site clinical trial dataset (**72,889 EDC rows** vs. **56,612 central lab vendor rows**).
+End-to-end **Clinical Data Management (CDM)** quality-review, edit-check, query-management, and **bidirectional lab vendor reconciliation** workbook built in Microsoft Excel on a simulated multi-site clinical trial dataset (**72,889 EDC rows** vs. **56,612 central lab vendor records**).
 
 > **Note:** All datasets, subject IDs, query responses, and AE coding mappings in this repository are **simulated** for educational and portfolio demonstration purposes. No real patient, site, or sponsor data is included.
 
@@ -32,12 +32,12 @@ Before matching, `680` text-stored collection dates were standardized, `94` Crea
 
 ## Edit Checks & Data Quality Summary
 
-Every check below is live formula-driven in the `Receipt` tab and aligned 1:1 with the project's Answer Key validation (`29` `Summary` checks + `4` `Expected_Recon` targets):
+Every check below is live formula-driven in the `Receipt` tab.
 
 | Domain | Check | Count | Notes |
 | :--- | :--- | :---: | :--- |
 | **Subjects** | Duplicate Subjects | `6` | Flagged prior to unique subject checks |
-| **Subjects** | Age Outside 18–75 / Missing | `12` / `6` | Protocol inclusion range: 18–75 years |
+| **Subjects** | Age Outside 18–75 / Missing | `11` / `6` | Protocol inclusion range: 18–75 years |
 | **Subjects** | ICF Date Missing / After Screening | `8` / `22` | Consent must precede screening |
 | **Subjects** | Screening Window Fail (`>14` Days) | `45` | Day 1 beyond 14 days from screening |
 | **Subjects** | Sex Coded Inconsistently | `17` | Case/spacing variants of `M` / `F` |
